@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screenshot Brain — Life OS</title>
+<meta name="description" content="Turn screenshots into searchable text with typed fields, and redact the sensitive ones. Runs in your browser.">
+<style>
+:root{
+  --paper:oklch(96.5% 0.009 85);--leaf:oklch(98.5% 0.006 85);--ink:oklch(23% 0.014 60);
+  --muted:oklch(52% 0.012 70);--hair:oklch(84% 0.01 80);
+  --red:oklch(55% 0.192 27);--blue:oklch(46% 0.095 248);--blue-soft:oklch(46% 0.095 248 / 0.14);--good:oklch(52% 0.13 155);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,"Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --t-kicker:0.72rem;--t-caption:0.78rem;--t-small:0.9rem;
+  --t-body:clamp(1.02rem,0.96rem + 0.3vw,1.16rem);--t-h3:clamp(1.15rem,1rem + 0.7vw,1.5rem);--t-h1:clamp(2.4rem,1.5rem + 4vw,4.6rem);
+  --gap:clamp(1rem,0.6rem + 1.5vw,2rem);--edge:clamp(1.1rem,0.5rem + 3vw,4rem);--maxw:74rem;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);--muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);--blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}}
+:root[data-theme=dark]{--paper:oklch(19.5% 0.012 60);--leaf:oklch(24% 0.012 60);--ink:oklch(90% 0.011 85);--muted:oklch(64% 0.012 75);--hair:oklch(34% 0.012 65);--red:oklch(66% 0.178 27);--blue:oklch(72% 0.105 245);--blue-soft:oklch(72% 0.105 245 / 0.16);--good:oklch(68% 0.14 155);}
+*,*::before,*::after{box-sizing:border-box;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;}
+h1,h3{font-weight:600;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.015em;}
+h1{font-size:var(--t-h1);}h3{font-size:var(--t-h3);}
+a{color:var(--red);text-underline-offset:2px;}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px;}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--edge);}
+.masthead{border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--paper) 88%,transparent);backdrop-filter:saturate(1.2);}
+.masthead .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding-block:.7rem;}
+.logo{font-family:var(--sans);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:var(--t-small);color:var(--ink);text-decoration:none;}.logo b{color:var(--red);}
+.nav-meta{font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);display:flex;gap:1rem;align-items:center;}
+.theme-btn{font:inherit;font-family:var(--mono);font-size:var(--t-caption);background:none;border:1px solid var(--hair);color:var(--muted);padding:.2rem .55rem;border-radius:999px;cursor:pointer;transition:color .2s var(--ease),border-color .2s var(--ease);}
+.theme-btn:hover{color:var(--red);border-color:var(--red);}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.16em;font-size:var(--t-kicker);font-weight:700;color:var(--red);}
+.caption{font-family:var(--sans);font-size:var(--t-caption);color:var(--muted);}
+.mono{font-family:var(--mono);}.tnum{font-variant-numeric:tabular-nums;}
+.rule{height:2px;background:var(--ink);border:0;margin:0;}
+.app-head{padding-block:clamp(1.6rem,1rem + 3vw,3.2rem) 1rem;}.app-head h1{margin-top:.3rem;}
+.app-head .dek{max-width:46ch;color:var(--muted);font-style:italic;margin-top:.6rem;}
+.panel{border:1.5px solid var(--ink);background:var(--leaf);padding:clamp(1rem,0.7rem + 1vw,1.6rem);}
+.field{display:flex;flex-direction:column;gap:.35rem;}
+.field>label{font-family:var(--sans);font-size:var(--t-caption);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;}
+input[type=text],input[type=search],textarea{font:inherit;font-size:var(--t-small);color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:.55rem .7rem;width:100%;font-family:var(--serif);}
+textarea{min-height:4rem;resize:vertical;}
+input:focus,textarea:focus{border-color:var(--red);outline:none;}
+.btn{font:inherit;font-family:var(--sans);font-weight:700;letter-spacing:.02em;cursor:pointer;background:var(--red);color:oklch(98% 0.01 85);border:1.5px solid var(--red);border-radius:999px;padding:.5rem 1.2rem;transition:transform .18s var(--ease),filter .18s var(--ease);}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06);}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--ink);padding:.2rem .55rem;font-size:var(--t-small);}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);}
+.fig{padding:.9rem 1rem;border-right:1px solid var(--hair);}.fig:last-child{border-right:0;}
+.fig .lbl{font-family:var(--sans);text-transform:uppercase;letter-spacing:.06em;font-size:var(--t-kicker);font-weight:700;color:var(--muted);}
+.fig .val{font-size:clamp(1.7rem,1.1rem + 2vw,2.6rem);line-height:1;margin-top:.35rem;font-variant-numeric:tabular-nums;}
+.fig .val.warn{color:var(--red);}
+.shot{padding:.7rem 0;border-bottom:1px solid var(--hair);}
+.shot .top{display:flex;align-items:baseline;gap:.6rem;}
+.shot .cap{font-weight:600;}
+.shot .txt{color:var(--muted);font-size:var(--t-small);margin-top:.25rem;word-break:break-word;}
+.shot .fields{margin-top:.4rem;display:flex;flex-wrap:wrap;gap:.35rem;}
+.chip{font-family:var(--mono);font-size:var(--t-caption);padding:.1rem .45rem;border-radius:6px;border:1px solid var(--hair);}
+.chip.amt{color:var(--good);border-color:color-mix(in oklch,var(--good) 40%,var(--hair));}
+.chip.date{color:var(--blue);border-color:color-mix(in oklch,var(--blue) 40%,var(--hair));}
+.chip.code{color:var(--ink);}
+.chip.url{color:var(--red);}
+.badge{font-family:var(--sans);font-size:var(--t-kicker);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--red);background:color-mix(in oklch,var(--red) 14%,transparent);padding:.1rem .45rem;border-radius:999px;}
+.stack{display:flex;flex-direction:column;gap:var(--gap);}
+.grid2{display:grid;gap:var(--gap);grid-template-columns:1fr;}
+@media (min-width:780px){.grid2{grid-template-columns:.95fr 1.3fr;align-items:start;}}
+footer.foot{border-top:2px solid var(--ink);margin-top:clamp(2rem,1rem + 4vw,5rem);padding-block:1.4rem;}
+footer.foot .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:space-between;font-family:var(--mono);font-size:var(--t-caption);color:var(--muted);}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <a class="logo" href="../">LIFE&nbsp;<b>OS</b></a>
+  <div class="nav-meta"><span class="mono">No. 12 · Capture, Reason, Review</span>
+    <button class="theme-btn" id="themeBtn" type="button">☀ Paper</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="app-head">
+    <p class="kicker">📸 Capture · runs in your browser</p>
+    <h1>Screenshot Brain</h1>
+    <p class="dek">Paste a screenshot's text → it's searchable, with typed fields pulled out (amounts,
+      dates, codes, links) — and the sensitive ones get flagged and redacted.</p>
+  </section>
+  <hr class="rule">
+
+  <div class="grid2" style="padding-block:var(--gap)">
+    <div class="stack" style="gap:1.2rem">
+      <form class="panel stack" id="addform" style="gap:.7rem" autocomplete="off">
+        <div class="field"><label for="cap">Caption</label><input type="text" id="cap" placeholder="Receipt from…"></div>
+        <div class="field"><label for="txt">Screenshot text</label><textarea id="txt" placeholder="Paste what's in the screenshot…"></textarea></div>
+        <button class="btn" type="submit" style="align-self:start">Capture</button>
+      </form>
+      <div class="field"><label for="q">Search</label><input type="search" id="q" placeholder="find a code, amount, name…"></div>
+      <button class="btn ghost" id="reset" type="button" style="align-self:start">↺ Reset to demo</button>
+      <p class="caption">Field extraction and redaction are deterministic regex. The local app also runs OCR + captioning on the image itself.</p>
+    </div>
+
+    <section class="stack" id="results" style="gap:1rem">
+      <div class="figrow" id="figs"></div>
+      <div id="shots"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>SCREENSHOT BRAIN · deterministic field extraction, in-browser</span>
+  <span><a href="../">← all apps</a></span>
+</div></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---------- engine (ported from brain.py extract_fields/is_sensitive/redact) ---------- */
+const AMOUNT=/\$\s?\d[\d,]*(?:\.\d{2})?/g;
+const DATE=/\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g;
+const CODE=/\b[A-Z0-9]{6,}\b/g;
+const URL=/https?:\/\/\S+/g;
+const SENS=/password|passcode|\bssn\b|social security|\bpin\b/i;
+function extract(t){return{amounts:(t.match(AMOUNT)||[]).slice(0,5),dates:(t.match(DATE)||[]).slice(0,5),codes:(t.match(CODE)||[]).slice(0,5),urls:(t.match(URL)||[]).slice(0,5)};}
+function sensitive(t){return SENS.test(t);}
+function redact(t){return t.replace(/\S/g,"•");}
+
+/* ---------- demo + localStorage ---------- */
+const KEY="lifeos.screenshot.v1";
+function seed(){return[
+  {id:"d1",cap:"Blue Bottle receipt",txt:"Blue Bottle Coffee $18.50 charged on 2026-07-03. Order ABC123XYZ."},
+  {id:"d2",cap:"Bank 2FA code",txt:"Your verification code is 449182. Do not share it. https://bank.example.com/login"},
+  {id:"d3",cap:"Wifi note",txt:"Guest wifi password: hunter2secret — please keep private."},
+  {id:"d4",cap:"Flight confirmation",txt:"United UA847 confirmation XKCD9921 on 2026-08-15, total $250.00."}];}
+function load(){const raw=localStorage.getItem(KEY);if(raw){try{return JSON.parse(raw);}catch(e){}}const s=seed();persist(s);return s;}
+function persist(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(e){}}
+let SHOTS=load();
+
+function fig(l,v,cls){return`<div class="fig"><div class="lbl">${l}</div><div class="val tnum ${cls||""}">${v}</div></div>`;}
+function chips(f){const out=[];f.amounts.forEach(a=>out.push(`<span class="chip amt">${esc(a)}</span>`));f.dates.forEach(d=>out.push(`<span class="chip date">${esc(d)}</span>`));f.codes.forEach(c=>out.push(`<span class="chip code">${esc(c)}</span>`));f.urls.forEach(u=>out.push(`<span class="chip url">${esc(u)}</span>`));return out.join("");}
+function render(){
+  const q=($("#q").value||"").toLowerCase();
+  const shown=SHOTS.filter(s=>!q||(s.cap+" "+s.txt).toLowerCase().includes(q));
+  const sens=SHOTS.filter(s=>sensitive(s.txt)).length;
+  const withAmt=SHOTS.filter(s=>extract(s.txt).amounts.length).length;
+  $("#figs").innerHTML=fig("Captured",SHOTS.length)+fig("Sensitive",sens,sens?"warn":"")+fig("With amounts",withAmt);
+  $("#shots").innerHTML=shown.map(s=>{const f=extract(s.txt);const sen=sensitive(s.txt);const body=sen?redact(s.txt):s.txt;
+    return`<div class="shot"><div class="top"><span class="cap">${esc(s.cap)}</span>${sen?'<span class="badge">🔒 sensitive · redacted</span>':""}<button class="btn ghost" data-del="${esc(s.id)}" aria-label="remove" style="margin-left:auto">✕</button></div>
+      <div class="txt">${esc(body)}</div>${!sen?`<div class="fields">${chips(f)}</div>`:""}</div>`;
+  }).join("")||`<p class="caption">No matches.</p>`;
+}
+$("#addform").addEventListener("submit",e=>{e.preventDefault();const cap=$("#cap").value.trim(),txt=$("#txt").value.trim();if(!txt)return;SHOTS.unshift({id:"u"+Date.now(),cap:cap||"Untitled",txt});persist(SHOTS);$("#cap").value="";$("#txt").value="";render();});
+$("#q").addEventListener("input",render);
+$("#shots").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){SHOTS=SHOTS.filter(s=>s.id!==d.dataset.del);persist(SHOTS);render();}});
+$("#reset").addEventListener("click",()=>{SHOTS=seed();persist(SHOTS);render();});
+const rootEl=document.documentElement;
+function theme(){return rootEl.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");}
+function paint(){$("#themeBtn").textContent=theme()==="dark"?"☾ Press Proof":"☀ Paper";}
+$("#themeBtn").addEventListener("click",()=>{rootEl.setAttribute("data-theme",theme()==="dark"?"light":"dark");paint();});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",paint);paint();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Screenshot Brain (Life OS)
+> Pull amounts, dates, codes and links from text — and redact the sensitive ones.
+
+A single-file, local-first web app. Runs entirely client-side (no server, no network calls); state persists in browser localStorage. Part of the Life OS suite of 30 local-first apps where a language model only narrates and all scoring/simulation is deterministic, auditable code.
+
+Live: https://sachinai1981-web.github.io/life-os-screenshot-brain/
